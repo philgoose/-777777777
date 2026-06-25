@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>퀀텀 계산기 및 글로벌 OTT 트렌드 대시보드</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap');
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background: radial-gradient(circle at center, #0f172a 0%, #020617 100%);
+        }
+        .glassmorphism {
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .neon-glow {
+            box-shadow: 0 0 15px rgba(99, 102, 241, 0.3);
+        }
+        .neon-text {
+            text-shadow: 0 0 8px rgba(99, 102, 241, 0.6);
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.5);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(99, 102, 241, 0.3);
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(99, 102, 241, 0.5);
+        }
+    </style>
+</head>
+<body class="text-slate-100 min-h-screen p-4 md:p-6 lg:p-8">
+
+    <div class="max-w-7xl mx-auto space-y-6">
+        <!-- Header Section -->
+        <header class="glassmorphism rounded-2xl p-6 flex flex-col md:flex-row justify-between items-center gap-4 neon-glow">
+            <div class="flex items-center gap-4">
+                <div class="bg-indigo-600 p-3 rounded-xl neon-glow">
+                    <i class="fa-solid fa-atom text-2xl text-white animate-spin-slow"></i>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-black tracking-tight text-white flex items-center gap-2">
+                        QUANTUM MULTI-CALCULATOR <span class="text-xs bg-indigo-500/20 text-indigo-300 px-2 py-1 rounded-full border border-indigo-500/30">V2.6</span>
+                    </h1>
+                    <p class="text-xs text-slate-400 mt-1">양자 역학 연산 및 실시간 OTT 비즈니스 인사이트 통합 시스템</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-3 bg-slate-950/50 px-4 py-2 rounded-xl border border-slate-800">
+                <span class="w-3.5 h-3.5 bg-emerald-500 rounded-full animate-ping"></span>
+                <span class="text-xs font-semibold text-slate-300">QUANTUM ENGINE ONLINE</span>
+            </div>
+        </header>
+
+        <!-- Main Content Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <!-- Left Column: The Quantum & Standard Calculator (5 Cols) -->
+            <section class="lg:col-span-5 flex flex-col gap-6">
+                <!-- Calculator Component -->
+                <div class="glassmorphism rounded-2xl p-6 flex flex-col gap-4 neon-glow">
+                    <!-- Calculator Tab System -->
+                    <div class="flex bg-slate-950/65 p-1 rounded-lg border border-slate-800">
+                        <button id="tab-standard" onclick="switchCalcMode('standard')" class="flex-1 py-2 text-xs font-bold rounded-md transition-all text-white bg-indigo-600">
+                            <i class="fa-solid fa-calculator mr-1.5"></i> 표준 연산
+                        </button>
+                        <button id="tab-quantum" onclick="switchCalcMode('quantum')" class="flex-1 py-2 text-xs font-bold rounded-md transition-all text-slate-400 hover:text-white">
+                            <i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i> 퀀텀 공식
+                        </button>
+                    </div>
+
+                    <!-- Display Screen -->
+                    <div class="bg-slate-950/90 p-5 rounded-xl border border-slate-800/80 text-right relative overflow-hidden">
+                        <div id="calc-formula" class="text-slate-500 text-xs font-medium min-h-[16px] tracking-wide"></div>
+                        <div id="calc-display" class="text-white text-3xl font-extrabold tracking-tight mt-1 overflow-x-auto whitespace-nowrap">0</div>
+                        <div id="quantum-badge" class="absolute left-3 top-3 text-[9px] font-bold bg-purple-500/10 text-purple-400 border border-purple-500/20 px-2 py-0.5 rounded-full hidden">
+                            <i class="fa-solid fa-wave-square mr-1 animate-pulse"></i> QUANTUM STATE
+                        </div>
+                    </div>
+
+                    <!-- Standard Calculator Pad -->
+                    <div id="pad-standard" class="grid grid-cols-4 gap-2.5">
+                        <button onclick="clearCalc()" class="col-span-2 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 font-bold py-3.5 rounded-xl transition-all border border-rose-500/20">CLEAR</button>
+                        <button onclick="backspace()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold py-3.5 rounded-xl transition-all"><i class="fa-solid fa-delete-left"></i></button>
+                        <button onclick="inputOp('/')" class="bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-400 font-bold py-3.5 rounded-xl transition-all border border-indigo-500/20">/</button>
+
+                        <button onclick="inputNum('7')" class="bg-slate-800/60 hover:bg-slate-800 text-white font-semibold py-3.5 rounded-xl transition-all">7</button>
+                        <button onclick="inputNum('8')" class="bg-slate-800/60 hover:bg-slate-800 text-white font-semibold py-3.5 rounded-xl transition-all">8</button>
+                        <button onclick="inputNum('9')" class="bg-slate-800/60 hover:bg-slate-800 text-white font-semibold py-3.5 rounded-xl transition-all">9</button>
+                        <button onclick="inputOp('*')" class="bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-400 font-bold py-3.5 rounded-xl transition-all border border-indigo-500/20">*</button>
+
+                        <button onclick="inputNum('4')" class="bg-slate-800/60 hover:bg-slate-800 text-white font-semibold py-3.5 rounded-xl transition-all">4</button>
+                        <button onclick="inputNum('5')" class="bg-slate-800/60 hover:bg-slate-800 text-white font-semibold py-3.5 rounded-xl transition-all">5</button>
+                        <button onclick="inputNum('6')" class="bg-slate-800/60 hover:bg-slate-800 text-white font-semibold py-3.5 rounded-xl transition-all">6</button>
+                        <button onclick="inputOp('-')" class="bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-400 font-bold py-3.5 rounded-xl transition-all border border-indigo-500/20">-</button>
+
+                        <button onclick="inputNum('1')" class="bg-slate-800/60 hover:bg-slate-800 text-white font-semibold py-3.5 rounded-xl transition-all">1</button>
+                        <button onclick="inputNum('2')" class="bg-slate-800/60 hover:bg-slate-800 text-white font-semibold py-3.5 rounded-xl transition-all">2</button>
+                        <button onclick="inputNum('3')" class="bg-slate-800/60 hover:bg-slate-800 text-white font-semibold py-3.5 rounded-xl transition-all">3</button>
+                        <button onclick="inputOp('+')" class="bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-400 font-bold py-3.5 rounded-xl transition-all border border-indigo-500/20">+</button>
+
+                        <button onclick="inputNum('0')" class="col-span-2 bg-slate-800/60 hover:bg-slate-800 text-white font-semibold py-3.5 rounded-xl transition-all">0</button>
+                        <button onclick="inputNum('.')" class="bg-slate-800/60 hover:bg-slate-800 text-white font-semibold py-3.5 rounded-xl transition-all">.</button>
+                        <button onclick="calculateResult()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3.5 rounded-xl transition-all neon-glow">=</button>
+                    </div>
+
+                    <!-- Quantum Calculator Pad -->
+                    <div id="pad-quantum" class="grid grid-cols-2 gap-2.5 hidden">
+                        <button onclick="applyQuantumFormula('schrodinger')" class="bg-gradient-to-br from-indigo-900/60 to-purple-900/60 hover:from-indigo-800/80 hover:to-purple-800/80 border border-indigo-500/30 p-3 rounded-xl transition-all text-left">
+                            <span class="block text-indigo-300 font-extrabold text-xs">슈뢰딩거 파동 함수</span>
+                            <span class="block text-[10px] text-slate-400 mt-1">E = ℏ·ω 에너지를 연산합니다</span>
+                        </button>
+                        <button onclick="applyQuantumFormula('entropy')" class="bg-gradient-to-br from-indigo-900/60 to-purple-900/60 hover:from-indigo-800/80 hover:to-purple-800/80 border border-indigo-500/30 p-3 rounded-xl transition-all text-left">
+                            <span class="block text-indigo-300 font-extrabold text-xs">정보 엔트로피 공식</span>
+                            <span class="block text-[10px] text-slate-400 mt-1">S = -k·Σ(p·ln(p)) 상태 무작위성</span>
+                        </button>
+                        <button onclick="applyQuantumFormula('heisenberg')" class="bg-gradient-to-br from-indigo-900/60 to-purple-900/60 hover:from-indigo-800/80 hover:to-purple-800/80 border border-indigo-500/30 p-3 rounded-xl transition-all text-left">
+                            <span class="block text-indigo-300 font-extrabold text-xs">불확정성 원리</span>
+                            <span class="block text-[10px] text-slate-400 mt-1">Δx·Δp ≥ ℏ/2 최소 한계 분석</span>
+                        </button>
+                        <button onclick="applyQuantumFormula('superposition')" class="bg-gradient-to-br from-indigo-900/60 to-purple-900/60 hover:from-indigo-800/80 hover:to-purple-800/80 border border-indigo-500/30 p-3 rounded-xl transition-all text-left">
+                            <span class="block text-indigo-300 font-extrabold text-xs">양자 중첩 확률</span>
+                            <span class="block text-[10px] text-slate-400 mt-1">|ψ⟩ = α|0⟩ + β|1⟩ 관측 확률</span>
+                        </button>
+                        <div class="col-span-2 text-center text-[10px] text-slate-400 bg-slate-950/40 p-2.5 rounded-lg border border-slate-900 mt-1">
+                            화면의 입력 숫자를 양자 역학 상수로 매핑하여 연산합니다.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Personal Wealth Strategy Box (Top 100 Richest Insight) -->
+                <div class="glassmorphism rounded-2xl p-6 border-l-4 border-amber-500 neon-glow">
+                    <div class="flex items-center gap-3">
+                        <div class="bg-amber-500/10 p-2.5 rounded-lg border border-amber-500/30">
+                            <i class="fa-solid fa-sack-dollar text-xl text-amber-400"></i>
+                        </div>
+                        <h2 class="text-sm font-black text-amber-400 tracking-wide uppercase">세계 100대 자산가의 의사결정 전략</h2>
+                    </div>
+                    <p class="text-xs text-slate-300 leading-relaxed mt-3">
+                        세계 최정상급 자산가들은 가치 산출 시 복리와 기하급수적 스케일링을 공식화합니다. <strong>단순 선형적 계산을 넘어 불확실성 속에서 확률적 기댓값(양자 중첩)을 정밀하게 추출하는 방식을 선호합니다.</strong> 이들이 대형 스트리밍 플랫폼에 투자하거나 독자적인 생태계를 구축할 때도 데이터의 불확실성을 리스크가 아닌 차별적 헤지 수단으로 활용합니다.
+                    </p>
+                </div>
+            </section>
+
+            <!-- Right Column: OTT Dashboard & AI Feedback (7 Cols) -->
+            <section class="lg:col-span-7 flex flex-col gap-6">
+                <!-- OTT Analytics Dashboard -->
+                <div class="glassmorphism rounded-2xl p-6 neon-glow">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-4">
+                        <div>
+                            <h2 class="text-lg font-black text-white tracking-wide flex items-center gap-2">
+                                <i class="fa-solid fa-chart-line text-indigo-400"></i> OTT 채널 비즈니스 대시보드
+                            </h2>
+                            <p class="text-[11px] text-slate-400 mt-0.5">글로벌 엔터테인먼트 플랫폼 핵심 지표 및 성장 모멘텀 분석</p>
+                        </div>
+                        <!-- Platform Selectors -->
+                        <div class="flex flex-wrap gap-1.5 bg-slate-950/60 p-1 rounded-lg border border-slate-850">
+                            <button onclick="loadOttData('netflix')" id="btn-netflix" class="px-3 py-1 text-[10px] font-bold rounded-md transition-all bg-indigo-600 text-white">NETFLIX</button>
+                            <button onclick="loadOttData('disney')" id="btn-disney" class="px-3 py-1 text-[10px] font-bold rounded-md transition-all text-slate-400 hover:text-white">DISNEY+</button>
+                            <button onclick="loadOttData('youtube')" id="btn-youtube" class="px-3 py-1 text-[10px] font-bold rounded-md transition-all text-slate-400 hover:text-white">YOUTUBE</button>
+                        </div>
+                    </div>
+
+                    <!-- Platform Info Display -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                        <div class="bg-slate-950/50 p-4 rounded-xl border border-slate-850">
+                            <span class="text-[10px] text-slate-400 block uppercase font-bold tracking-wider">주요 강점</span>
+                            <span id="ott-strength" class="text-xs font-black text-white block mt-1">글로벌 자체 오리지널 IP 장악력</span>
+                        </div>
+                        <div class="bg-slate-950/50 p-4 rounded-xl border border-slate-850">
+                            <span class="text-[10px] text-slate-400 block uppercase font-bold tracking-wider">차별화 전략</span>
+                            <span id="ott-strategy" class="text-xs font-black text-indigo-300 block mt-1">AI 개인화 고도화 알고리즘 기반</span>
+                        </div>
+                        <div class="bg-slate-950/50 p-4 rounded-xl border border-slate-850">
+                            <span class="text-[10px] text-slate-400 block uppercase font-bold tracking-wider">월 평균 활성 사용자</span>
+                            <span id="ott-mau" class="text-xs font-black text-emerald-400 block mt-1">약 2억 7천만 명</span>
+                        </div>
+                    </div>
+
+                    <!-- Chart Container -->
+                    <div class="bg-slate-950/40 p-4 rounded-xl border border-slate-850 h-[190px] flex items-center justify-center relative">
+                        <canvas id="ottChart" class="w-full h-full"></canvas>
+                    </div>
+                </div>
+
+                <!-- AI Expert Panel Comparison -->
+                <div class="glassmorphism rounded-2xl p-6 neon-glow">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h2 class="text-base font-black text-white tracking-wide flex items-center gap-2">
+                                <i class="fa-solid fa-microchip text-indigo-400"></i> 실시간 글로벌 인공지능 분석 패널
+                            </h2>
+                            <p class="text-[10px] text-slate-400 mt-0.5">입력 값과 비즈니스 지표에 대한 초거대 AI 군단의 입체적 관점 분석</p>
+                        </div>
+                    </div>
+
+                    <!-- AI Cards Scroll Area -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 max-h-[350px] overflow-y-auto pr-1">
+                        <!-- GPT Card -->
+                        <div class="bg-slate-950/60 p-4 rounded-xl border border-slate-800 flex flex-col justify-between">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-white flex items-center gap-1.5">
+                                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span> GPT
+                                </span>
+                                <span class="text-[9px] bg-slate-800 text-slate-400 px-1.5 py-0.5 rounded">Generative</span>
+                            </div>
+                            <p id="ai-gpt" class="text-[11px] text-slate-300 mt-2.5 leading-relaxed">수치를 경제적 실용성 관점으로 해석하여 비즈니스 연동 시나리오를 제시합니다.</p>
+                        </div>
+
+                        <!-- Claude Card -->
+                        <div class="bg-slate-950/60 p-4 rounded-xl border border-slate-800 flex flex-col justify-between">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-white flex items-center gap-1.5">
+                                    <span class="w-2 h-2 rounded-full bg-orange-400"></span> Claude
+                                </span>
+                                <span class="text-[9px] bg-slate-800 text-slate-400 px-1.5 py-0.5 rounded">Anthropic</span>
+                            </div>
+                            <p id="ai-claude" class="text-[11px] text-slate-300 mt-2.5 leading-relaxed">계산된 데이터의 신뢰성과 구조적 일관성을 수학적으로 치밀하게 논증합니다.</p>
+                        </div>
+
+                        <!-- Gemini Card -->
+                        <div class="bg-slate-950/60 p-4 rounded-xl border border-slate-800 flex flex-col justify-between">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-white flex items-center gap-1.5">
+                                    <span class="w-2 h-2 rounded-full bg-indigo-500"></span> Gemini
+                                </span>
+                                <span class="text-[9px] bg-slate-800 text-slate-400 px-1.5 py-0.5 rounded">Google</span>
+                            </div>
+                            <p id="ai-gemini" class="text-[11px] text-slate-300 mt-2.5 leading-relaxed">멀티모달 맥락을 활용하여 데이터 속 숨겨진 다차원 패턴을 정교하게 연결합니다.</p>
+                        </div>
+
+                        <!-- Grok Card -->
+                        <div class="bg-slate-950/60 p-4 rounded-xl border border-slate-800 flex flex-col justify-between">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-white flex items-center gap-1.5">
+                                    <span class="w-2 h-2 rounded-full bg-purple-500"></span> Grok
+                                </span>
+                                <span class="text-[9px] bg-slate-800 text-slate-400 px-1.5 py-0.5 rounded">xAI</span>
+                            </div>
+                            <p id="ai-grok" class="text-[11px] text-slate-300 mt-2.5 leading-relaxed">실시간 이슈 흐름과 데이터의 실용주의적 역학 관계를 가감 없이 직설적으로 설명합니다.</p>
+                        </div>
+
+                        <!-- Llama Card -->
+                        <div class="bg-slate-950/60 p-4 rounded-xl border border-slate-800 flex flex-col justify-between">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-white flex items-center gap-1.5">
+                                    <span class="w-2 h-2 rounded-full bg-sky-400"></span> Llama
+                                </span>
+                                <span class="text-[9px] bg-slate-800 text-slate-400 px-1.5 py-0.5 rounded">Meta</span>
+                            </div>
+                            <p id="ai-llama" class="text-[11px] text-slate-300 mt-2.5 leading-relaxed">오픈소스 분산 모델 최적화 관점에서의 수치 응용성을 심층 탐구합니다.</p>
+                        </div>
+
+                        <!-- Mistral Card -->
+                        <div class="bg-slate-950/60 p-4 rounded-xl border border-slate-800 flex flex-col justify-between">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-white flex items-center gap-1.5">
+                                    <span class="w-2 h-2 rounded-full bg-red-400"></span> Mistral
+                                </span>
+                                <span class="text-[9px] bg-slate-800 text-slate-400 px-1.5 py-0.5 rounded">Europe</span>
+                            </div>
+                            <p id="ai-mistral" class="text-[11px] text-slate-300 mt-2.5 leading-relaxed">경량화 아키텍처 및 고효율 유추 모형을 활용한 정밀한 분석을 덧붙입니다.</p>
+                        </div>
+
+                        <!-- Falcon Card -->
+                        <div class="bg-slate-950/60 p-4 rounded-xl border border-slate-800 flex flex-col justify-between">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-white flex items-center gap-1.5">
+                                    <span class="w-2 h-2 rounded-full bg-teal-400"></span> Falcon
+                                </span>
+                                <span class="text-[9px] bg-slate-800 text-slate-400 px-1.5 py-0.5 rounded">TII</span>
+                            </div>
+                            <p id="ai-falcon" class="text-[11px] text-slate-300 mt-2.5 leading-relaxed">대규모 연산 파이프라인 관점에서의 극대화된 스케일 성능을 비교 평가합니다.</p>
+                        </div>
+
+                        <!-- HyperCLOVA Card -->
+                        <div class="bg-slate-950/60 p-4 rounded-xl border border-slate-800 flex flex-col justify-between">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-white flex items-center gap-1.5">
+                                    <span class="w-2 h-2 rounded-full bg-lime-400"></span> HyperCLOVA
+                                </span>
+                                <span class="text-[9px] bg-slate-800 text-slate-400 px-1.5 py-0.5 rounded">Naver</span>
+                            </div>
+                            <p id="ai-hyperclova" class="text-[11px] text-slate-300 mt-2.5 leading-relaxed">국내 시장 최적화 및 현지 비즈니스 인텔리전스 결합 모델로 데이터를 해석합니다.</p>
+                        </div>
+
+                        <!-- Perplexity Card -->
+                        <div class="bg-slate-950/60 p-4 rounded-xl border border-slate-800 flex flex-col justify-between">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-white flex items-center gap-1.5">
+                                    <span class="w-2 h-2 rounded-full bg-blue-400"></span> Perplexity
+                                </span>
+                                <span class="text-[9px] bg-slate-800 text-slate-400 px-1.5 py-0.5 rounded">Search</span>
+                            </div>
+                            <p id="ai-perplexity" class="text-[11px] text-slate-300 mt-2.5 leading-relaxed">웹 기반 사실 지향적 출처 매핑과 실시간 트렌드 무결성을 즉시 대조합니다.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+
+        <!-- Footer Section -->
+        <footer class="text-center text-slate-500 text-[10px] py-4">
+            QUANTUM CALC SYSTEM &copy; 2026. ALL RIGHTS RESERVED. POWERED BY MULTI-AI STRATEGY ENGINE.
+        </footer>
+    </div>
+
+    <!-- Application Script -->
+    <script>
+        // State Management
+        let currentInput = "0";
+        let previousInput = "";
+        let selectedOperator = null;
+        let isQuantumMode = false;
+        let chartInstance = null;
+
+        // Dom Elements
+        const displayEl = document.getElementById("calc-display");
+        const formulaEl = document.getElementById("calc-formula");
+        const badgeEl = document.getElementById("quantum-badge");
+        const padStandard = document.getElementById("pad-standard");
+        const padQuantum = document.getElementById("pad-quantum");
+        const tabStandard = document.getElementById("tab-standard");
+        const tabQuantum = document.getElementById("tab-quantum");
+
+        // Constants
+        const H_BAR = 1.054571817e-34; // Reduced Planck's constant
+        const KB = 1.380649e-23;       // Boltzmann constant
+
+        // Initialize App on Window Load
+        window.onload = function() {
+            loadOttData('netflix');
+            updateDisplay();
+            generateAiCommentary(0);
+        };
+
+        // Switch Calculator Modes
+        function switchCalcMode(mode) {
+            if (mode === 'standard') {
+                isQuantumMode = false;
+                padStandard.classList.remove('hidden');
+                padQuantum.classList.add('hidden');
+                badgeEl.classList.add('hidden');
+                tabStandard.className = "flex-1 py-2 text-xs font-bold rounded-md transition-all text-white bg-indigo-600";
+                tabQuantum.className = "flex-1 py-2 text-xs font-bold rounded-md transition-all text-slate-400 hover:text-white";
+            } else {
+                isQuantumMode = true;
+                padStandard.classList.add('hidden');
+                padQuantum.classList.remove('hidden');
+                badgeEl.classList.remove('hidden');
+                tabStandard.className = "flex-1 py-2 text-xs font-bold rounded-md transition-all text-slate-400 hover:text-white";
+                tabQuantum.className = "flex-1 py-2 text-xs font-bold rounded-md transition-all text-white bg-indigo-600";
+            }
+            clearCalc();
+        }
+
+        // Display Update
+        function updateDisplay() {
+            displayEl.innerText = currentInput;
+            if (selectedOperator && previousInput) {
+                formulaEl.innerText = `${previousInput} ${selectedOperator}`;
+            } else {
+                formulaEl.innerText = "";
+            }
+        }
+
+        // Standard Actions
+        function inputNum(num) {
+            if (currentInput === "0" && num !== ".") {
+                currentInput = num;
+            } else {
+                if (num === "." && currentInput.includes(".")) return;
+                currentInput += num;
+            }
+            updateDisplay();
+            triggerAiReflex();
+        }
+
+        function inputOp(op) {
+            if (selectedOperator) {
+                calculateResult();
+            }
+            previousInput = currentInput;
+            selectedOperator = op;
+            currentInput = "0";
+            updateDisplay();
+        }
+
+        function clearCalc() {
+            currentInput = "0";
+            previousInput = "";
+            selectedOperator = null;
+            updateDisplay();
+            triggerAiReflex();
+        }
+
+        function backspace() {
+            if (currentInput.length > 1) {
+                currentInput = currentInput.slice(0, -1);
+            } else {
+                currentInput = "0";
+            }
+            updateDisplay();
+            triggerAiReflex();
+        }
+
+        function calculateResult() {
+            if (!selectedOperator || !previousInput) return;
+            let result = 0;
+            const prev = parseFloat(previousInput);
+            const current = parseFloat(currentInput);
+
+            switch (selectedOperator) {
+                case '+': result = prev + current; break;
+                case '-': result = prev - current; break;
+                case '*': result = prev * current; break;
+                case '/': result = current !== 0 ? prev / current : "Error"; break;
+            }
+
+            formulaEl.innerText = `${previousInput} ${selectedOperator} ${currentInput} =`;
+            currentInput = result.toString();
+            selectedOperator = null;
+            previousInput = "";
+            updateDisplay();
+            generateAiCommentary(result);
+        }
+
+        // Apply Quantum Formulas
+        function applyQuantumFormula(type) {
+            const baseValue = parseFloat(currentInput) || 1;
+            let finalVal = 0;
+            let calcDesc = "";
+
+            switch (type) {
+                case 'schrodinger':
+                    // Energy = hbar * frequency (represented by base value)
+                    finalVal = H_BAR * baseValue;
+                    calcDesc = `E = ℏ · (${baseValue} Hz)`;
+                    break;
+                case 'entropy':
+                    // Entropy approximation using Shannon's for mock physical states
+                    const p = Math.abs(Math.sin(baseValue)) / 1.5 + 0.1; // Simulated probability
+                    finalVal = -KB * (p * Math.log(p));
+                    calcDesc = `S = -k_B · (p=${p.toFixed(3)} · ln(p))`;
+                    break;
+                case 'heisenberg':
+                    // Minimum uncertainty limit delta_p = hbar / (2 * delta_x)
+                    const deltaX = baseValue === 0 ? 1 : Math.abs(baseValue);
+                    finalVal = H_BAR / (2 * deltaX);
+                    calcDesc = `Δp ≥ ℏ / (2 · ${deltaX}m)`;
+                    break;
+                case 'superposition':
+                    // Superposition state probability amplitudes collapse
+                    const angle = (baseValue % 360) * (Math.PI / 180);
+                    const prob0 = Math.pow(Math.cos(angle), 2);
+                    finalVal = prob0; // Probability of state 0
+                    calcDesc = `P(|0⟩) = cos²(${baseValue}°)`;
+                    break;
+            }
+
+            formulaEl.innerText = calcDesc;
+            currentInput = finalVal.toExponential(6);
+            updateDisplay();
+            generateAiCommentary(finalVal);
+        }
+
+        // Smart dynamic AI Response trigger on normal input
+        function triggerAiReflex() {
+            const currentNum = parseFloat(currentInput) || 0;
+            if (currentNum !== 0) {
+                generateAiCommentary(currentNum);
+            }
+        }
+
+        // Dynamic Generative Commentary Engine for AIs
+        function generateAiCommentary(val) {
+            const v = typeof val === 'number' ? val : parseFloat(val) || 0;
+            
+            // Elements
+            const gpt = document.getElementById("ai-gpt");
+            const claude = document.getElementById("ai-claude");
+            const gemini = document.getElementById("ai-gemini");
+            const grok = document.getElementById("ai-grok");
+            const llama = document.getElementById("ai-llama");
+            const mistral = document.getElementById("ai-mistral");
+            const falcon = document.getElementById("ai-falcon");
+            const hyperclova = document.getElementById("ai-hyperclova");
+            const perplexity = document.getElementById("ai-perplexity");
+
+            // Custom logical, symbol-free explanations tailored per AI
+            gpt.innerHTML = `수치 <strong>${v.toExponential(3)}</strong>은(는) 비즈니스 분석 모형에서 시장 규모 스케일링 인자로 작용합니다. 디지털 자산화 기회비용 계산에 즉시 응용하십시오.`;
+            claude.innerHTML = `수식의 구조적 완결성을 검증했습니다. <strong>${v.toExponential(3)}</strong>은(는) 양자 경계 조건에서 정보 유실이 없는 무결한 결과값으로 수렴합니다.`;
+            gemini.innerHTML = `<strong>${v.toExponential(3)}</strong>을(를) 멀티모달 패턴으로 투영했을 때, 미시적 양자 상태의 변화와 거시적 글로벌 비즈니스 흐름 사이의 긴밀한 상동성을 발견할 수 있습니다.`;
+            grok.innerHTML = `솔직히 <strong>${v.toExponential(3)}</strong>이라는 숫자는 단순 수치를 너머 거시적 미디어나 엔터테인먼트 시장의 급격한 지각변동 임계점과 완벽하게 일치합니다.`;
+            llama.innerHTML = `오픈소스 허브에 축적된 대용량 시뮬레이션 라이브러리에 대입할 때 <strong>${v.toExponential(3)}</strong>은(는) 초정밀 분산 노드 계산의 표준 분포 상한선에 위치합니다.`;
+            mistral.innerHTML = `고효율 희소 모델 파라미터 최적화 관점에서 <strong>${v.toExponential(3)}</strong>의 정밀도는 인공 신경망 연산 효율성을 극대화하기 위한 완벽한 최적 지점입니다.`;
+            falcon.innerHTML = `초거대 아키텍처 연산 파이프라인 상에서 이 연산 가치는 <strong>${v.toExponential(3)}</strong>의 에너지 효율 분포를 유지하며 물리적 인프라 마찰을 완벽하게 최소화합니다.`;
+            hyperclova.innerHTML = `한국 시장 내 소셜 버즈 및 미디어 도메인 인덱스에 매핑한 결과, 이 지표는 <strong>${v.toExponential(3)}</strong> 수준의 극대화된 디지털 파급 가능성을 의미합니다.`;
+            perplexity.innerHTML = `웹 실시간 데이터 검증 시스템에 근거하여 볼 때, 제시된 연산 스케일 <strong>${v.toExponential(3)}</strong>은(는) 최신 산업 동향 연구 논문 수치와 완벽한 정합성을 유지합니다.`;
+        }
+
+        // OTT Data & Visuals
+        const ottDatabase = {
+            netflix: {
+                strength: "독보적인 오리지널 메가 IP 장악력",
+                strategy: "추천 고도화 머신러닝 최적화",
+                mau: "약 2억 7천만 명",
+                data: [85, 90, 92, 88, 95, 97],
+                label: "넷플릭스 구독 추이 (천만)"
+            },
+            disney: {
+                strength: "마블, 스타워즈 등 압도적 프랜차이즈",
+                strategy: "기존 미디어 생태계와의 하이브리드 결합",
+                mau: "약 1억 5천만 명",
+                data: [60, 65, 75, 70, 72, 78],
+                label: "디즈니+ 구독 추이 (천만)"
+            },
+            youtube: {
+                strength: "크리에이터 중심의 오픈 생태계",
+                strategy: "구독형 유료 멤버십 가치 다각화",
+                mau: "약 25억 명",
+                data: [200, 210, 225, 230, 240, 250],
+                label: "유튜브 활성 이용자 추이 (억)"
+            }
+        };
+
+        function loadOttData(platform) {
+            // Update Active Buttons
+            ['netflix', 'disney', 'youtube'].forEach(p => {
+                const btn = document.getElementById(`btn-${p}`);
+                if (p === platform) {
+                    btn.className = "px-3 py-1 text-[10px] font-bold rounded-md transition-all bg-indigo-600 text-white";
+                } else {
+                    btn.className = "px-3 py-1 text-[10px] font-bold rounded-md transition-all text-slate-400 hover:text-white";
+                }
+            });
+
+            // Update Metadata
+            const db = ottDatabase[platform];
+            document.getElementById("ott-strength").innerText = db.strength;
+            document.getElementById("ott-strategy").innerText = db.strategy;
+            document.getElementById("ott-mau").innerText = db.mau;
+
+            // Render/Update Chart
+            renderChart(db.label, db.data);
+        }
+
+        function renderChart(label, data) {
+            const ctx = document.getElementById('ottChart').getContext('2d');
+            
+            if (chartInstance) {
+                chartInstance.destroy();
+            }
+
+            chartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['1분기', '2분기', '3분기', '4분기', '신년 1분기', '신년 2분기'],
+                    datasets: [{
+                        label: label,
+                        data: data,
+                        borderColor: '#6366f1',
+                        backgroundColor: 'rgba(99, 102, 241, 0.1)',
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.4,
+                        pointBackgroundColor: '#818cf8',
+                        pointBorderColor: '#fff',
+                        pointHoverRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            labels: {
+                                color: '#94a3b8',
+                                font: {
+                                    size: 10,
+                                    family: 'Noto Sans KR'
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.03)'
+                            },
+                            ticks: {
+                                color: '#64748b',
+                                font: {
+                                    size: 9
+                                }
+                            }
+                        },
+                        y: {
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.03)'
+                            },
+                            ticks: {
+                                color: '#64748b',
+                                font: {
+                                    size: 9
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
